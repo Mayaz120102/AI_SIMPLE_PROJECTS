@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuizAI — Gemini Powered Quiz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <div class="app-wrapper">
+
+        <header class="app-header">
+            <div class="logo-badge">
+                <span class="logo-dot"></span>
+                <span>Powered by Gemini</span>
+            </div>
+            <h1 class="app-title">QuizAI</h1>
+            <p class="app-subtitle">AI-generated quizzes on any topic, any difficulty</p>
+        </header>
+
+        <section id="screen-setup" class="card screen">
+            <div class="card-title">
+                <div class="card-title-icon">🔑</div>
+                Setup Your Quiz
+            </div>
+
+            <div class="input-group">
+                <label for="api-key">Gemini API Key</label>
+                <div class="input-wrap">
+                    <input type="password" id="api-key" placeholder="AIza..." autocomplete="off" />
+                    <button class="toggle-pw" id="toggle-key" type="button" title="Show / hide key">👁</button>
+                </div>
+                <p class="input-hint">Get your free key at <strong>aistudio.google.com</strong></p>
+            </div>
+
+            <div class="input-group">
+                <label for="model-select">Gemini AI Model</label>
+                <select id="model-select" class="app-select">
+                    <option value="gemini-2.5-flash" selected>Gemini 2.5 Flash (Recommended — Smart & Fast)</option>
+                    <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (Ultra Fast — Low Latency)</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label for="topic">Quiz Topic</label>
+                <input type="text" id="topic" placeholder="e.g. World History, Python, Biology…" />
+            </div>
+
+            <div class="input-group">
+                <label>Difficulty Level</label>
+                <div class="level-grid">
+                    <button class="level-btn active" data-level="easy">
+                        <span class="level-icon">🌱</span>Easy
+                    </button>
+                    <button class="level-btn" data-level="medium">
+                        <span class="level-icon">⚡</span>Medium
+                    </button>
+                    <button class="level-btn" data-level="hard">
+                        <span class="level-icon">🔥</span>Hard
+                    </button>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Number of Questions</label>
+                <div class="count-row">
+                    <button class="count-chip" data-count="5">5</button>
+                    <button class="count-chip active" data-count="10">10</button>
+                    <button class="count-chip" data-count="15">15</button>
+                    <button class="count-chip" data-count="20">20</button>
+                </div>
+            </div>
+
+            <div id="setup-error" class="error-box"></div>
+
+            <button class="btn-primary" id="start-btn">Generate Quiz →</button>
+        </section>
+
+        <section id="screen-loading" class="card screen hidden">
+            <div class="loading-state">
+                <div class="spinner"></div>
+                <p>Generating your quiz…</p>
+                <p class="loading-topic" id="loading-topic-label"></p>
+            </div>
+        </section>
+
+        <section id="screen-quiz" class="card screen hidden">
+            <div class="quiz-meta">
+                <div class="score-pill">✓ <span id="live-score">0</span> correct</div>
+                <div class="level-pill" id="quiz-level-pill">medium</div>
+            </div>
+
+            <div class="progress-wrap">
+                <div class="progress-row">
+                    <span class="progress-label">Progress</span>
+                    <span class="progress-count">
+                        <span id="q-current">1</span> / <span id="q-total">10</span>
+                    </span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill" style="width:10%"></div>
+                </div>
+            </div>
+
+            <p class="question-num" id="question-num">Question 1</p>
+            <p class="question-text" id="question-text">Loading question…</p>
+
+            <div class="options-list" id="options-list"></div>
+
+            <div class="explanation-box" id="explanation-box">
+                <div class="explanation-label">Explanation</div>
+                <div id="explanation-text"></div>
+            </div>
+
+            <div class="quiz-footer">
+                <button class="skip-btn" id="skip-btn">Skip question</button>
+                <button class="next-btn" id="next-btn" disabled>Next →</button>
+            </div>
+        </section>
+
+        <section id="screen-results" class="card screen hidden">
+            <div class="result-hero">
+                <div class="result-score-ring">
+                    <svg viewBox="0 0 100 100">
+                        <circle class="ring-bg" cx="50" cy="50" r="43" />
+                        <circle class="ring-fill" id="ring-fill" cx="50" cy="50" r="43" stroke-dasharray="270.18"
+                            stroke-dashoffset="270.18" />
+                    </svg>
+                    <div class="result-score-text">
+                        <span class="result-score-num" id="res-score">0</span>
+                        <span class="result-score-denom" id="res-denom">/ 10</span>
+                    </div>
+                </div>
+                <div class="result-grade" id="result-grade">Good Job!</div>
+                <div class="result-message" id="result-message">You completed the quiz.</div>
+            </div>
+
+            <div class="result-stats">
+                <div class="stat-card">
+                    <div class="stat-val green" id="stat-correct">0</div>
+                    <div class="stat-lbl">Correct</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val red" id="stat-wrong">0</div>
+                    <div class="stat-lbl">Wrong</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val muted" id="stat-skipped">0</div>
+                    <div class="stat-lbl">Skipped</div>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="result-actions">
+                <button class="btn-primary" id="retry-btn">Try Another Quiz</button>
+                <button class="btn-secondary" id="same-topic-btn">Same Topic Again</button>
+            </div>
+        </section>
+
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>
